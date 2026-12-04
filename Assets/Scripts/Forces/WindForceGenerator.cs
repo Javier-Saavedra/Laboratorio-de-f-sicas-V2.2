@@ -1,3 +1,6 @@
+// USO DE IA: archivo modificado con asistencia de Claude (Anthropic). La turbulencia usa el tiempo de simulacion (SimulationManager.SimulationTime).
+// Solo se modifico con IA lo descrito arriba; el resto es del motor original. Detalle en USO_DE_IA.md (raiz del proyecto).
+
 using UnityEngine;
 public class WindForceGenerator : MonoBehaviour, IForceGenerator
 {

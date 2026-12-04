@@ -1,3 +1,6 @@
+// USO DE IA: archivo modificado con asistencia de Claude (Anthropic). Pausa y reanuda la simulacion en lugar de usar isKinematic; soporta el mando (R3).
+// Las lineas marcadas con [IA] fueron agregadas con IA. Detalle completo en USO_DE_IA.md (raiz del proyecto).
+
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
@@ -87,7 +90,7 @@ public class SpawnedObjectManager : MonoBehaviour
 
     void Update()
     {
-        if(Input.GetKeyUp(kinematicActivateKey)){
+        if(Input.GetKeyUp(kinematicActivateKey) || Mando.SoltadoEn(Mando.Boton.R3, Mando.Capa.Base)){ // [IA]
             isKinematic = !isKinematic;
 
             setImages(isKinematic);

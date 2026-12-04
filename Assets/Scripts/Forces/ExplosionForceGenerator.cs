@@ -1,3 +1,6 @@
+// USO DE IA: archivo modificado con asistencia de Claude (Anthropic). La explosion puntual aplica un impulso (AddImpulse) para no depender del paso de tiempo.
+// Solo se modifico con IA lo descrito arriba; el resto es del motor original. Detalle en USO_DE_IA.md (raiz del proyecto).
+
 using UnityEngine;
  
 public class ExplosionForceGenerator : MonoBehaviour, IForceGenerator

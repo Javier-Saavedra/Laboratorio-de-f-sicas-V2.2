@@ -1,3 +1,6 @@
+// USO DE IA: archivo creado con asistencia de Claude (Anthropic). Coloca los portales A y B donde apunta el puntero; soporta los botones X / Y del mando.
+// Las lineas marcadas con [IA] fueron agregadas con IA. Detalle completo en USO_DE_IA.md (raiz del proyecto).
+
 using System.Linq;
 using UnityEngine;
 using DG.Tweening;
@@ -56,13 +59,13 @@ public class PortalPlacer : MonoBehaviour
     {
         if (cam == null || portalA == null || portalB == null) return;
 
-        if (Input.GetKeyDown(teclaPortalA)) Colocar(portalA, portalB, escalaA);
-        else if (Input.GetKeyDown(teclaPortalB)) Colocar(portalB, portalA, escalaB);
+        if (Input.GetKeyDown(teclaPortalA) || Mando.PresionadoEn(Mando.Boton.X, Mando.Capa.Base)) Colocar(portalA, portalB, escalaA); // [IA]
+        else if (Input.GetKeyDown(teclaPortalB) || Mando.PresionadoEn(Mando.Boton.Y, Mando.Capa.Base)) Colocar(portalB, portalA, escalaB); // [IA]
     }
 
     void Colocar(Portal portal, Portal otro, Vector3 escalaBase)
     {
-        Ray ray = cam.ScreenPointToRay(Input.mousePosition);
+        Ray ray = cam.ScreenPointToRay(Mando.PunteroPantalla); // [IA]
         if (!PrimerGolpeValido(ray, distanciaMax, out RaycastHit hit)) return;
 
         Vector3 normal = hit.normal;

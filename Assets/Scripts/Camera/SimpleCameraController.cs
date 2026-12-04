@@ -1,4 +1,7 @@
-﻿#if ENABLE_INPUT_SYSTEM && ENABLE_INPUT_SYSTEM_PACKAGE
+// USO DE IA: archivo modificado con asistencia de Claude (Anthropic). Movimiento y giro de camara con el mando.
+// Las lineas marcadas con [IA] fueron agregadas con IA. Detalle completo en USO_DE_IA.md (raiz del proyecto).
+
+#if ENABLE_INPUT_SYSTEM && ENABLE_INPUT_SYSTEM_PACKAGE
 #define USE_INPUT_SYSTEM
     using UnityEngine.InputSystem;
     using UnityEngine.InputSystem.Controls;
@@ -91,6 +94,9 @@ namespace UnityTemplateProjects
 
         [Tooltip("Whether or not to invert our Y axis for mouse input to rotation.")]
         public bool invertY = false;
+        [Header("Mando")]
+        [Tooltip("Velocidad de giro con el stick derecho (grados por segundo).")]
+        public float mandoVelocidadGiro = 110f;
 
 
 
@@ -134,21 +140,18 @@ namespace UnityTemplateProjects
             {
                 direction += Vector3.up;
             }
+            // Mando: stick izquierdo = moverse, gatillo derecho = subir, gatillo izquierdo = bajar
+            var mover = Mando.StickIzq; // [IA]
+            direction += new Vector3(mover.x, 0f, mover.y);
+            direction += Vector3.up * (Mando.ValorGatilloDer - Mando.ValorGatilloIzq); // [IA]
             return direction;
         }
         
-        void Update()
+void Update()
         {
             Vector3 translation = Vector3.zero;
 
-            // Exit Sample  
-            if (Input.GetKey(KeyCode.Escape))
-            {
-                Application.Quit();
-				#if UNITY_EDITOR
-				UnityEditor.EditorApplication.isPlaying = false; 
-				#endif
-            }
+            // Esc ya no cierra la aplicacion: abre el menu de inicio (MenuInicio). Salir se hace desde el boton SALIR.
 
             if (Input.GetMouseButton(1) || !rightClickToLook || (Input.GetKey(KeyCode.LeftAlt) && Input.GetMouseButton(0)))
             {
@@ -159,6 +162,14 @@ namespace UnityTemplateProjects
                 m_TargetCameraState.yaw += mouseMovement.x * mouseSensitivityFactor;
                 m_TargetCameraState.pitch += mouseMovement.y * mouseSensitivityFactor;
             }
+            // Mando: el stick derecho gira la camara
+            var giroMando = Mando.StickDer; // [IA]
+            if (giroMando.sqrMagnitude > 0f) // [IA]
+            {
+                m_TargetCameraState.yaw += giroMando.x * mandoVelocidadGiro * Time.unscaledDeltaTime; // [IA]
+                m_TargetCameraState.pitch += giroMando.y * (invertY ? 1 : -1) * mandoVelocidadGiro * Time.unscaledDeltaTime; // [IA]
+            }
+
             
             // Translation
             translation = GetInputTranslationDirection() * Time.unscaledDeltaTime;

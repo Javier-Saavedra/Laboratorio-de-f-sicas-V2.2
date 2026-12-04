@@ -1,3 +1,6 @@
+// USO DE IA: archivo creado con asistencia de Claude (Anthropic). Vista a traves del portal con render textures y plano de recorte oblicuo.
+// Todo el archivo fue escrito con IA. Detalle completo en USO_DE_IA.md (raiz del proyecto).
+
 using Cinemachine;
 using UnityEngine;
 using UnityEngine.Rendering;

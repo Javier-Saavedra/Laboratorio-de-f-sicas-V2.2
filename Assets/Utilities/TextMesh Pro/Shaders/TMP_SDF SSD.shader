@@ -1,4 +1,4 @@
-﻿Shader "TextMeshPro/Distance Field SSD" {
+Shader "TextMeshPro/Distance Field SSD" {
 
 Properties {
     _FaceTex            ("Face Texture", 2D) = "white" {}
@@ -125,8 +125,8 @@ SubShader {
 
         #include "UnityCG.cginc"
         #include "UnityUI.cginc"
-        #include "TMPro_Properties.cginc"
-        #include "TMPro.cginc"
+        #include "Assets/Utilities/TextMesh Pro/Shaders/TMPro_Properties.cginc"
+        #include "Assets/Utilities/TextMesh Pro/Shaders/TMPro.cginc"
 
         struct vertex_t
         {

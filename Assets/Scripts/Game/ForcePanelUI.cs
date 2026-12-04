@@ -1,3 +1,6 @@
+// USO DE IA: archivo creado con asistencia de Claude (Anthropic). Panel de tarjetas y sliders de parametros de cada fuerza.
+// Todo el archivo fue escrito con IA. Detalle completo en USO_DE_IA.md (raiz del proyecto).
+
 using System;
 using TMPro;
 using UnityEngine;

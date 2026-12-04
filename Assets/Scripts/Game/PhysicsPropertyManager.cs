@@ -1,3 +1,6 @@
+// USO DE IA: archivo modificado con asistencia de Claude (Anthropic). Se quito el Rigidbody: alterna fuerzas y gravedad sobre el motor de particulas; soporta varios puntos por fuerza y el mando.
+// Las lineas marcadas con [IA] fueron agregadas con IA. Detalle completo en USO_DE_IA.md (raiz del proyecto).
+
 using UnityEngine;
 using TMPro;
 using UnityEngine.UI;
@@ -147,7 +150,7 @@ public class PhysicsPropertyManager : MonoBehaviour
     void Update()
     {
         // ── Original ──
-        if (Input.GetKeyUp(timeScaleKey))
+        if (Input.GetKeyUp(timeScaleKey) || Mando.SoltadoEn(Mando.Boton.CrucetaIzq, Mando.Capa.Fuerzas)) // [IA]
         {
             timeToggle = !timeToggle;
             Time.timeScale = timeToggle ? timeScale : defaultTimeScale;
@@ -162,7 +165,7 @@ public class PhysicsPropertyManager : MonoBehaviour
             }
         }
 
-        if (Input.GetKeyUp(gravityKey))
+        if (Input.GetKeyUp(gravityKey) || Mando.SoltadoEn(Mando.Boton.CrucetaDer, Mando.Capa.Fuerzas)) // [IA]
         {
             gravityToggle = !gravityToggle;
             Physics.gravity = gravityToggle ? fakeGravity : defaultGravity;
@@ -177,13 +180,13 @@ public class PhysicsPropertyManager : MonoBehaviour
         }
 
         // ── Nuevas fuerzas ──
-        if (Input.GetKeyUp(vientoKey))
+        if (Input.GetKeyUp(vientoKey) || Mando.SoltadoEn(Mando.Boton.A, Mando.Capa.Fuerzas)) // [IA]
         {
             vientoToggle = !vientoToggle;
             SetImages(vientoOnImage, vientoOffImage, vientoToggle);
         }
 
-        if (Input.GetKeyUp(explosionKey))
+        if ((Input.GetKeyUp(explosionKey) && !PuntosFuerzas.TeclaConsumida(explosionKey)) || Mando.SoltadoEn(Mando.Boton.B, Mando.Capa.Fuerzas)) // [IA]
         {
             Detonate();
             UltimaExplosion = Time.unscaledTime;
@@ -191,19 +194,19 @@ public class PhysicsPropertyManager : MonoBehaviour
             Invoke(nameof(ResetExplosionImage), 0.3f);
         }
 
-        if (Input.GetKeyUp(magnetismoKey))
+        if ((Input.GetKeyUp(magnetismoKey) && !PuntosFuerzas.TeclaConsumida(magnetismoKey)) || Mando.SoltadoEn(Mando.Boton.X, Mando.Capa.Fuerzas)) // [IA]
         {
             magnetismoToggle = !magnetismoToggle;
             SetImages(magnetismoOnImage, magnetismoOffImage, magnetismoToggle);
         }
 
-        if (Input.GetKeyUp(vorticeKey))
+        if ((Input.GetKeyUp(vorticeKey) && !PuntosFuerzas.TeclaConsumida(vorticeKey)) || Mando.SoltadoEn(Mando.Boton.Y, Mando.Capa.Fuerzas)) // [IA]
         {
             vorticeToggle = !vorticeToggle;
             SetImages(vorticeOnImage, vorticeOffImage, vorticeToggle);
         }
 
-        if (Input.GetKeyUp(repulsionKey))
+        if ((Input.GetKeyUp(repulsionKey) && !PuntosFuerzas.TeclaConsumida(repulsionKey)) || Mando.SoltadoEn(Mando.Boton.R3, Mando.Capa.Fuerzas)) // [IA]
         {
             repulsionToggle = !repulsionToggle;
             SetImages(repulsionOnImage, repulsionOffImage, repulsionToggle);
@@ -237,8 +240,7 @@ public class PhysicsPropertyManager : MonoBehaviour
 
     void SincronizarFuerzas()
     {
-        if (genViento == null || genExplosion == null || genMagnetismo == null || genVortice == null || genRepulsion == null)
-            BuscarGeneradores();
+        if (genViento == null) BuscarGeneradores();
 
         if (genViento != null)
         {
@@ -248,30 +250,43 @@ public class PhysicsPropertyManager : MonoBehaviour
             genViento.enableTurbulence = windTurbulence > 0f;
             genViento.enabled = vientoToggle;
         }
-        if (genExplosion != null)
+
+        // Magnetismo, explosion, vortice y repulsion pueden tener varios puntos: todos comparten parametros y estado
+        var puntos = PuntosFuerzas.Instancia; // [IA]
+        if (puntos == null) return;
+
+        foreach (var t in puntos.Lista(ForcePanelUI.Fuerza.Explosion))
         {
-            genExplosion.strength = explosionStrength;
-            genExplosion.radius = explosionRadius;
-            genExplosion.enabled = true; // queda registrada y solo actua cuando se detona
+            var g = t != null ? t.GetComponent<ExplosionForceGenerator>() : null;
+            if (g == null) continue;
+            g.strength = explosionStrength;
+            g.radius = explosionRadius;
+            g.enabled = true; // queda registrada y solo actua cuando se detona
         }
-        if (genMagnetismo != null)
+        foreach (var t in puntos.Lista(ForcePanelUI.Fuerza.Magnetismo))
         {
-            genMagnetismo.G = magnetismoG;
-            genMagnetismo.radius = magnetismoRadius;
-            genMagnetismo.enabled = magnetismoToggle;
+            var g = t != null ? t.GetComponent<MagnetismForceGenerator>() : null;
+            if (g == null) continue;
+            g.G = magnetismoG;
+            g.radius = magnetismoRadius;
+            g.enabled = magnetismoToggle;
         }
-        if (genVortice != null)
+        foreach (var t in puntos.Lista(ForcePanelUI.Fuerza.Vortice))
         {
-            genVortice.tangentialStrength = vorticeTangential;
-            genVortice.liftStrength = vorticeLift;
-            genVortice.radius = vorticeRadius;
-            genVortice.enabled = vorticeToggle;
+            var g = t != null ? t.GetComponent<VortexForceGenerator>() : null;
+            if (g == null) continue;
+            g.tangentialStrength = vorticeTangential;
+            g.liftStrength = vorticeLift;
+            g.radius = vorticeRadius;
+            g.enabled = vorticeToggle;
         }
-        if (genRepulsion != null)
+        foreach (var t in puntos.Lista(ForcePanelUI.Fuerza.Repulsion))
         {
-            genRepulsion.strength = repulsionStrength;
-            genRepulsion.radius = repulsionRadius;
-            genRepulsion.enabled = repulsionToggle;
+            var g = t != null ? t.GetComponent<RepulsionForceGenerator>() : null;
+            if (g == null) continue;
+            g.strength = repulsionStrength;
+            g.radius = repulsionRadius;
+            g.enabled = repulsionToggle;
         }
     }
 
@@ -286,8 +301,13 @@ public class PhysicsPropertyManager : MonoBehaviour
 
     void Detonate()
     {
-        if (genExplosion == null) BuscarGeneradores();
-        if (genExplosion != null) genExplosion.Trigger();
+        var puntos = PuntosFuerzas.Instancia; // [IA]
+        if (puntos == null) return;
+        foreach (var t in puntos.Lista(ForcePanelUI.Fuerza.Explosion))
+        {
+            var g = t != null ? t.GetComponent<ExplosionForceGenerator>() : null;
+            if (g != null) g.Trigger();
+        }
     }
 
     void ResetExplosionImage() => SetSingleImage(explosionImage, false);

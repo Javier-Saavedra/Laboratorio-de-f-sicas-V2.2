@@ -1,3 +1,6 @@
+// USO DE IA: archivo creado con asistencia de Claude (Anthropic). Entrada minima (reiniciar y pausa) para el motor de particulas; el reinicio tambien responde al boton Atras del mando.
+// Las lineas marcadas con [IA] fueron agregadas con IA. Detalle completo en USO_DE_IA.md (raiz del proyecto).
+
 using System;
 using UnityEngine;
 
@@ -28,6 +31,6 @@ public class InputManager : MonoBehaviour
     void Update()
     {
         if (Input.GetKeyDown(pauseKey)) OnPause?.Invoke();
-        if (Input.GetKeyDown(restartKey)) OnRestart?.Invoke();
+        if (Input.GetKeyDown(restartKey) || Mando.PresionadoEn(Mando.Boton.Atras, Mando.Capa.Base)) OnRestart?.Invoke(); // [IA]
     }
 }

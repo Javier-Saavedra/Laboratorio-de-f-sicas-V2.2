@@ -1,3 +1,6 @@
+// USO DE IA: archivo modificado con asistencia de Claude (Anthropic). Crea objetos como Particle, bloquea clics sobre la interfaz y soporta la mira y los botones del mando.
+// Las lineas marcadas con [IA] fueron agregadas con IA. Detalle completo en USO_DE_IA.md (raiz del proyecto).
+
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -72,7 +75,8 @@ public class Spawner : MonoBehaviour
     /// </summary>
     void RecalculateCurrentPosAndRot()
     {
-        currentPos = cam.ScreenToWorldPoint(new Vector3(Input.mousePosition.x, Input.mousePosition.y, distance));
+        Vector3 puntero = Mando.PunteroPantalla; // [IA]
+        currentPos = cam.ScreenToWorldPoint(new Vector3(puntero.x, puntero.y, distance));
         
         Vector3 lookPos = cam.transform.position;
         lookPos.y = 0;
@@ -86,16 +90,21 @@ public class Spawner : MonoBehaviour
         if(dist != 0)
             distance += Time.deltaTime * (dist > 0 ? scrollSpeed : -scrollSpeed);
 
+        // Mando: cruceta arriba / abajo acerca o aleja el punto de creacion
+        float pasoMando = (Mando.PulsadoEn(Mando.Boton.CrucetaArriba, Mando.Capa.Base) ? 1f : 0f) - (Mando.PulsadoEn(Mando.Boton.CrucetaAbajo, Mando.Capa.Base) ? 1f : 0f); // [IA]
+        if (pasoMando != 0f) distance += Time.deltaTime * scrollSpeed * pasoMando;
+
         distance = Mathf.Clamp(distance, minDistance, maxDistance);
 
         // Un clic que empieza o termina sobre la interfaz no debe crear ni borrar objetos
         if (Input.GetMouseButtonDown(0)) pulsoSobreUI = PunteroSobreUI();
-        bool bloqueadoPorUI = pulsoSobreUI || PunteroSobreUI();
+        // Con el mando la mira esta fija en el centro: la interfaz no bloquea
+        bool bloqueadoPorUI = !Mando.Activo && (pulsoSobreUI || PunteroSobreUI()); // [IA]
 
         outlinedObjects[cycleIndex].SetActive(true);
 
         //Mouse left click - Instantiate the selected object
-        if (!bloqueadoPorUI && Input.GetMouseButtonUp(0) && !Input.GetKey(KeyCode.LeftShift) && !Input.GetKey(KeyCode.LeftAlt))
+        if (!bloqueadoPorUI && ((Input.GetMouseButtonUp(0) && !Input.GetKey(KeyCode.LeftShift) && !Input.GetKey(KeyCode.LeftAlt)) || Mando.SoltadoEn(Mando.Boton.A, Mando.Capa.Base))) // [IA]
         {
             var radioSpawn = objects[cycleIndex].transform.localScale.y * 0.5f;
             var posSpawn = currentPos;
@@ -121,10 +130,10 @@ public class Spawner : MonoBehaviour
                 spawnedObjectManager.audioController.PlayRandomClip(spawnedObjectManager.audioController.forwardNoteClips);
         }
         //LeftShift + Mouse left click - Raycast and if you hit a spawned object, destroy it!
-        else if (!bloqueadoPorUI && Input.GetKey(KeyCode.LeftShift) && Input.GetMouseButtonUp(0))
+        else if (!bloqueadoPorUI && ((Input.GetKey(KeyCode.LeftShift) && Input.GetMouseButtonUp(0)) || Mando.SoltadoEn(Mando.Boton.B, Mando.Capa.Base))) // [IA]
         {
             RaycastHit hit;
-            Ray ray = cam.ScreenPointToRay(Input.mousePosition);
+            Ray ray = cam.ScreenPointToRay(Mando.PunteroPantalla); // [IA]
             if (Physics.Raycast(ray, out hit, 100))
             {
                 if (spawnedObjectManager.CheckAndDestroyObject(hit.transform.gameObject) && despawnParticle != null)
@@ -140,9 +149,9 @@ public class Spawner : MonoBehaviour
         }
 
         //Cycle through the list of outlined objects
-        if (Input.GetKeyDown(previusElementKey))
+        if (Input.GetKeyDown(previusElementKey) || Mando.PresionadoEn(Mando.Boton.CrucetaIzq, Mando.Capa.Base)) // [IA]
             CycleList(false);
-        else if (Input.GetKeyDown(nextElementKey))
+        else if (Input.GetKeyDown(nextElementKey) || Mando.PresionadoEn(Mando.Boton.CrucetaDer, Mando.Capa.Base)) // [IA]
             CycleList(true);
     }
 
